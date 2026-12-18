@@ -1,0 +1,392 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  citecolor=blue,
+  urlcolor=blue
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\T}{\mathbb{T}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Poly}{\mathcal{P}}
+\DeclareMathOperator{\sgn}{sgn}
+\DeclareMathOperator{\Rea}{Re}
+\DeclareMathOperator{\argop}{arg}
+
+\title[Concavity and the odd-degree maximum of the checkmark error]{Concavity and the odd-degree global maximum of best uniform polynomial approximation to the checkmark function}
+
+\author{Armandas Holm}
+\date{December 18, 2026}
+
+\begin{document}
+
+\begin{abstract}
+For $n \ge 1$ and $a \in (-1,1)$, let
+\[
+  E_n(a) = \min_{p \in \Poly_n} \max_{-1 \le x \le 1} \bigl|p(x) - |x - a|\bigr|
+\]
+denote the error of best uniform polynomial approximation of degree at most $n$ to the checkmark function $x \mapsto |x - a|$ on $[-1,1]$. We resolve both parts of the conjecture of Dragnev, Legg, and Orive (\emph{J.\ Approx.\ Theory} \textbf{275} (2022), 105698). First, on every regular branch (between consecutive piecewise-linear V-sections), we establish the quantitative differential inequality
+\[
+  E_n''(a) \le -\frac{(E_n(a) + (1 - a)E_n'(a))(E_n(a) - (1 + a)E_n'(a))}{E_n(a)(1 - a^2)} < 0,
+\]
+proving strict concavity. Second, for every odd $n$, we prove that $E_n(a) < E_n(0)$ whenever $0 < |a| \le 1$, establishing $a = 0$ as the unique global maximizer. The proof of the global maximum combines a dual circle integral representation, a centered Christoffel-function comparison constructed via finite-dimensional unitary extensions, a parity-sensitive moment shift near the center, an odd-plus-constant sign-alternation count, a trigonometric width bound, and exact rational certificates for $n \in \{3,5,\dots,23\}$.
+
+\medskip
+\noindent\textbf{AI-assistance and formalization note.} The proofs were developed in collaboration with an AI research assistant (Astra/Codex). Independently, the core analytic and algebraic lemmas and all finite rational certificates ($n \in \{3,5,\dots,23\}$ and the $n = 25$ base step) were machine-checked in Lean~4 / Mathlib with zero \texttt{sorry} and no custom axioms.
+\end{abstract}
+
+\subjclass[2020]{41A10, 41A50, 42C05}
+\keywords{Best uniform polynomial approximation, checkmark function, Chebyshev alternation, Christoffel functions, paraorthogonal polynomials, unitary extensions}
+
+\maketitle
+
+\section{Introduction and main results}
+
+For $n \ge 1$ and $a \in (-1,1)$, let $\Poly_n$ denote the space of real algebraic polynomials of degree at most $n$, and define the minimax error
+\[
+  E_n(a) = \min_{p \in \Poly_n} \max_{-1 \le x \le 1} \bigl|p(x) - |x - a|\bigr|.
+\]
+In \cite{DLO2022}, Dragnev, Legg, and Orive analyzed $E_n(a)$ as a function of the vertex position $a \in (-1,1)$. They established that $E_n$ is piecewise analytic, contains $n - 1$ closed piecewise-linear V-shaped sections whose two sides have nonzero slopes of opposite sign, and has a local maximum at $a = 0$ for every odd $n$ (confirming a conjecture of Shekhtman). They posed a two-part conjecture (\cite[p.~18]{DLO2022}): that $E_n$ is strictly concave on each open interval outside the V-sections, and that for odd $n$ the global maximum of $E_n$ on $[-1,1]$ is attained at $a = 0$.
+
+Call the open intervals in $(-1,1)$ complementary to the closed V-sections the \emph{regular branches} of $E_n$. Writing $E = E_n$, our main results settle both assertions.
+
+\begin{theorem}[Theorem A: quantitative strict concavity]\label{thm:A}
+Let $n \ge 1$. On each regular branch of $E = E_n$,
+\begin{equation}\label{eq:thmA}
+  E''(a) \le -\frac{(E(a) + (1 - a)E'(a))(E(a) - (1 + a)E'(a))}{E(a)(1 - a^2)} < 0.
+\end{equation}
+\end{theorem}
+
+\begin{theorem}[Theorem B: unique odd-degree global maximum]\label{thm:B}
+For every odd $n \ge 1$, $E_n(a) < E_n(0)$ whenever $0 < |a| \le 1$.
+\end{theorem}
+
+For $n = 1$, shifting the chord between $(-1,1+a)$ and $(1,1-a)$ down by half its maximum excess gives three alternating contacts and $E_1(a) = (1 - a^2)/2$, for which both theorems hold directly (with $E_1''(a) = -1 \le -1/2 < 0$). Throughout the remainder of the paper we assume $n \ge 2$.
+
+\begin{remark}[Dual moment interpretation]
+By standard $L^1$--$C[-1,1]$ duality, for $0 < x < 1$ the value $E_n(2x - 1)/2$ equals the sharp supremum of $v(x) / \int_0^1 (-v'')_+(t)\,dt$ over smooth profiles $v$ on $[0,1]$ satisfying $v(0) = v(1) = v'(0) = v'(1) = 0$ and vanishing polynomial moments $\int_0^1 t^j v(t)\,dt = 0$ for $0 \le j \le n - 2$. Theorem~\ref{thm:B} implies that for an even number $n - 1$ of vanishing moments, the largest hidden peak per unit downward curvature variation occurs in the limit uniquely at the midpoint $x = 1/2$.
+\end{remark}
+
+\section{Inputs from Dragnev, Legg, and Orive (2022)}
+
+For $a \in (-1,1)$, let $p = p_a \in \Poly_n$ be the unique best uniform approximant to $|x - a|$ on $[-1,1]$, and let $g_a(x) = (p_a(x) - |x - a|)/E(a)$ be the normalized residual. By the Chebyshev alternation theorem, $p_a$ is characterized by the existence of at least $n + 2$ ordered contacts in $[-1,1]$ where $g_a$ alternates between $+1$ and $-1$.
+
+We take the following structural results from \cite[Theorem~2.3, Remark~2.4, Proposition~2.5, \S3, and \S4]{DLO2022}:
+\begin{enumerate}
+  \item On each regular branch, there are fixed integers $k,\ell \ge 0$ with $k + \ell = n - 1$ such that the contact set of $g_a$ consists of precisely $n + 2$ points
+  \[
+    -1 = u_{k+1} < u_k < \dots < u_1 < a < v_1 < \dots < v_\ell < v_{\ell+1} = 1,
+  \]
+  with $u_0 = v_0 = a$ and $g_a(u_j) = g_a(v_j) = (-1)^j$ (empty interior lists on either side are allowed).
+  \item Every smooth interior contact ($u_1,\dots,u_k$ and $v_1,\dots,v_\ell$) satisfies $g_a' = 0$, the endpoint derivatives $g_a'(\pm 1)$ are nonzero, all contacts are nondecreasing in $a$, and the coefficients of $p_a$, the error $E(a)$, and the interior contacts vary analytically with $a$.
+  \item $E$ has a continuous first derivative at the outer joins of each V-section with nonzero slopes, so no V-section or join can realize a maximum of $E$. As $a$ increases across each V-section, the next regular branch gains one left contact and loses one right contact. In particular, for odd $n = 2m + 1$, the central branch containing $a = 0$ has $k = \ell = m$ by symmetry and is the unique regular branch with that count.
+\end{enumerate}
+
+\section{Proof of Theorem~\ref{thm:A}}
+
+\subsection{Monotonicity of endpoint slopes}
+
+We first record the comparison of endpoint slopes on a regular branch, keeping explicit track of the boundary cases $k = 0$ and $\ell = 0$ (adapted from \cite[Theorem~2.3 and \S4]{DLO2022}).
+
+\begin{lemma}\label{lem:endpoint-slopes}
+On any regular branch, $|g_a'(-1)|$ is strictly decreasing in $a$ and $|g_a'(1)|$ is strictly increasing in $a$.
+\end{lemma}
+
+\begin{proof}
+Take nearby $a < b$ in the same regular branch and set $G = g_a - g_b$. On $[-1,a]$ and on $[b,1]$, $G$ agrees with polynomials $P_L, P_R \in \Poly_n$ sharing the same second derivative $Q_2 = P_L'' = P_R'' \in \Poly_{n-2}$. Since the contact counts $(k,\ell)$ are constant on the branch, $G(-1) = G(1) = 0$. For $b$ sufficiently close to $a$, the other contacts stay away from the two corners, so $G(a) = 1 - g_b(a) > 0$ and $G(b) = g_a(b) - 1 < 0$. Hence neither $P_L$ nor $P_R$ is constant.
+
+At the left contacts $u_j = u_j(a)$ ($0 \le j \le k+1$), $g_a(u_j) = (-1)^j$ and $|g_b(u_j)| \le 1$, so $(-1)^j P_L(u_j) \ge 0$. On each interval $(u_{j+1}, u_j)$ ($0 \le j \le k$), $(-1)^j P_L$ goes from $\le 0$ to $\ge 0$ and is nonconstant; whether the endpoints differ or both vanish, the mean value theorem yields $\xi_j \in (u_{j+1}, u_j)$ with $(-1)^j P_L'(\xi_j) > 0$. Similarly, from the right contacts $v_j(b)$ ($0 \le j \le \ell+1$), we obtain $\eta_j \in (v_j(b), v_{j+1}(b))$ ($0 \le j \le \ell$) with $(-1)^j P_R'(\eta_j) > 0$.
+
+Applying the mean value theorem to consecutive left samples $\xi_{j+1} < \xi_j$ gives $\alpha_j \in (\xi_{j+1},\xi_j)$ ($0 \le j \le k - 1$) with $(-1)^j Q_2(\alpha_j) > 0$. Consecutive right samples $\eta_j < \eta_{j+1}$ give $\beta_j \in (\eta_j,\eta_{j+1})$ ($0 \le j \le \ell - 1$) with $(-1)^{j+1} Q_2(\beta_j) > 0$. Putting
+\[
+  \alpha_{k-1} < \dots < \alpha_0 < \beta_0 < \dots < \beta_{\ell-1}
+\]
+in increasing order produces $k + \ell = n - 1$ points at which $Q_2 \in \Poly_{n-2}$ strictly alternates sign. Therefore $Q_2 \not\equiv 0$ and all $n - 2$ roots of $Q_2$ lie strictly between consecutive sample points.
+
+In particular, for all $x \le \xi_k$ (noting $\xi_k < \alpha_{k-1}$ when $k \ge 1$, and $\xi_0 < a < b < \beta_0$ when $k = 0$), $(-1)^k Q_2(x) < 0$. Hence $(-1)^k P_L'$ is strictly decreasing on $[-1, \xi_k]$, giving $(-1)^k P_L'(-1) > (-1)^k P_L'(\xi_k) > 0$. By the same argument on $[\eta_\ell, 1]$ (including $\ell = 0$), $(-1)^\ell P_R'(1) > (-1)^\ell P_R'(\eta_\ell) > 0$. Since $|g_a| \le 1$ and $g_a(-1) = (-1)^{k+1}$, $g_a(1) = (-1)^{\ell+1}$, the endpoint signs are $\sgn g_a'(-1) = (-1)^k$ and $\sgn g_a'(1) = (-1)^{\ell+1}$. Thus $|g_a'(-1)| > |g_b'(-1)|$ and $|g_a'(1)| < |g_b'(1)|$ locally, hence throughout the branch.
+\end{proof}
+
+\subsection{The endpoint ratio and proof of Theorem~\ref{thm:A}}
+
+Let $x_1,\dots,x_n \in (-1,1)$ be the $n$ interior contacts of $g_a$, including $a$. Denote $\partial_a$ by a dot, spatial derivatives by a prime, and set $u = E'/E$. Define the auxiliary polynomial
+\begin{equation}\label{eq:Rdef}
+  R(x) = \dot{p}(x) + p'(x) - u\bigl(p(x) - (x - a)p'(x)\bigr) \in \Poly_n.
+\end{equation}
+At every smooth interior contact $x_j \ne a$, $p'(x_j) = \sgn(x_j - a)$; differentiating $p_a(x_j(a)) - |x_j(a) - a| = \pm E(a)$ with respect to $a$ cancels $\dot{x}_j$ and yields $R(x_j) = 0$. At the corner $x = a$, differentiating $p_a(a) = E(a)$ yields $\dot{p}(a) + p'(a) = E'(a) = u p(a)$, hence $R(a) = 0$. At the fixed endpoints $x = \pm 1$, differentiating $p_a(\pm 1) - |{\pm 1} - a| = \pm E(a)$ gives
+\[
+  R(-1) = \bigl(E - (1 + a)E'\bigr) g_a'(-1), \qquad R(1) = \bigl(E + (1 - a)E'\bigr) g_a'(1).
+\]
+
+\begin{lemma}\label{lem:pos-factors}
+On every regular branch, $E(a) + (1 - a)E'(a) > 0$ and $E(a) - (1 + a)E'(a) > 0$.
+\end{lemma}
+
+\begin{proof}
+By affine rescaling, the best degree-$n$ uniform approximation error to $|y|$ on $[-L, B]$ ($L, B > 0$) equals $\frac{L+B}{2} E\bigl(\frac{L-B}{L+B}\bigr)$. Enlarging $[-L, B]$ cannot decrease the error, so both partial derivatives at $(L, B) = (1 + a, 1 - a)$ are nonnegative; these equal $\frac{1}{2}(E + (1 - a)E')$ and $\frac{1}{2}(E - (1 + a)E')$. If either vanished, then $R \in \Poly_n$ would have $n + 1$ distinct roots ($x_1,\dots,x_n$ and an endpoint), forcing $R \equiv 0$. Since $g_a'(\pm 1) \ne 0$, both factors would vanish, contradicting
+\[
+  (1 + a)\bigl(E + (1 - a)E'\bigr) + (1 - a)\bigl(E - (1 + a)E'\bigr) = 2E > 0. \qedhere
+\]
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:A}]
+By Lemma~\ref{lem:pos-factors}, $R$ is a nonzero multiple of $\prod_{j=1}^n (x - x_j)$. Taking $|R(1)|/|R(-1)|$ yields the exact endpoint ratio identity
+\begin{equation}\label{eq:ratio}
+  \frac{E + (1 - a)E'}{E - (1 + a)E'} = \frac{|g_a'(-1)|}{|g_a'(1)|} \prod_{j=1}^n \frac{1 - x_j}{1 + x_j}.
+\end{equation}
+Multiplying both sides by $(1 + a)/(1 - a)$ cancels the corner factor $x_j = a$ on the right:
+\[
+  F(a) := \frac{E + (1 - a)E'}{E - (1 + a)E'}\cdot\frac{1 + a}{1 - a} = \frac{|g_a'(-1)|}{|g_a'(1)|} \prod_{x_j \ne a} \frac{1 - x_j}{1 + x_j}.
+\]
+By Lemma~\ref{lem:endpoint-slopes} and monotonicity of the contacts $x_j(a)$, every factor on the right is positive and nonincreasing, so $F$ is antitone on the regular branch. Since $E$ is twice differentiable on the branch, $F'(a) \le 0$. Direct differentiation gives
+\[
+  F'(a) = \frac{2E(a)E''(a)(1 - a^2) + 2\bigl(E(a) + (1 - a)E'(a)\bigr)\bigl(E(a) - (1 + a)E'(a)\bigr)}{\bigl(E(a) - (1 + a)E'(a)\bigr)^2 (1 - a)^2} \le 0.
+\]
+Rearranging and using Lemma~\ref{lem:pos-factors} yields \eqref{eq:thmA}. In particular, every regular branch has at most one stationary point; for odd $n$, evenness of $E$ implies that $a = 0$ is the unique maximizer on the central branch $k = \ell = m$.
+\end{proof}
+
+\section{Dual circle representation and moment identities}
+
+For the remainder of the paper, fix odd $n = 2m + 1 \ge 3$, set $N = n + 1 = 2m + 2$, and abbreviate $E_0 = E_n(0)$. Suppose for contradiction that Theorem~\ref{thm:B} fails; by symmetry and $E(\pm 1) = 0 < E_0$, there is a global maximizer $a \in (0,1)$ with $E(a) \ge E_0$. By Section~2 and Theorem~\ref{thm:A}, $a$ lies on a regular branch with $k \ne m$ (and $k + \ell = 2m$, so $k \equiv \ell \pmod 2$).
+
+Let $-1 = x_0 < x_1 < \dots < x_N = 1$ be the $N + 1$ ordered contacts of $g_a$, and put $Q(x) = \prod_{j=0}^N (x - x_j)$. Define the signed measure
+\[
+  \mu = \sum_{j=0}^N \frac{c}{Q'(x_j)}\,\delta_{x_j},
+\]
+where $c \in \R \setminus \{0\}$ normalizes $\operatorname{TV}(\mu) = 1$ and gives negative mass at the corner $x_{k+1} = a$. By Lagrange interpolation, $\int x^j\,d\mu = 0$ for $0 \le j < N$ and $\int x^N\,d\mu = c$. Since $\sgn(\mu(\{x_j\})) = \sgn(|x_j - a| - p_a(x_j))$ at every contact, we have $H := \int |x - a|\,d\mu = E(a)$, and $\sgn(c) = (-1)^\ell = (-1)^k$.
+
+Write $s = \arcsin a \in (0, \pi/2)$, $\phi = \pi/2 - s$, and $b = \sin\phi = \cos s$. Lift $\mu$ to the unit circle $\T$ via $x = \cos\theta$, splitting each mass equally between $e^{i\theta}$ and $e^{-i\theta}$ (retaining the symbol $\mu$). Its moments $\mu_j = \int_{\T} w^{-j}\,d\mu(w)$ are real, satisfy $\mu_{-j} = \mu_j$, vanish for $|j| < N$, and satisfy $\sgn(\mu_N) = (-1)^k$.
+
+\begin{lemma}[Radial integral representation]\label{lem:radial}
+For $0 < r < 1$, set $z = r e^{i\phi}$, $h = (1 - r)/(1 + r)$, $M = b + i a h$, and $L(z) = \sum_{j=N}^\infty \mu_j z^j$. Then
+\begin{equation}\label{eq:H-radial}
+  H = -\frac{2}{\pi}\int_0^1 \frac{1 - r^2}{r^2}\,\Rea\bigl(M L(z)\bigr)\,dr.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+For $j \ge 2$, subtracting $a - \cos\theta$ from $|\cos\theta - a|$ leaves $2(\cos\theta - a)$ on $[0,\phi]$ and $0$ on $[\phi,\pi]$, giving the Fourier cosine coefficients
+\[
+  c_j = \frac{4}{\pi(j^2 - 1)}\left(\frac{a\sin(j\phi)}{j} - b\cos(j\phi)\right).
+\]
+Using $\int_0^1 r^{j-2}(1 - r^2)\,dr = 2/(j^2 - 1)$ and $\int_0^1 r^{j-2}(1 - r^2) h\,dr = 2/(j(j^2 - 1))$ together with absolute summability ($|\mu_j| \le 1$, $N \ge 4$) gives \eqref{eq:H-radial}.
+\end{proof}
+
+\begin{lemma}[Two moment identities]\label{lem:moments}
+Let $\nu$ be any signed measure on $\T$ with $\nu_j = \int_{\T} w^{-j}\,d\nu(w) = 0$ for $|j| < N$, and let $P \in \C[w]$ have degree at most $N - 1$. For $|z| = r < 1$ and $j \in \mathbb{Z}$, define
+\[
+  I_j = \int_{\T} w^{-j}\frac{1 - \overline{z} w}{1 - z/w} P(w)^2\,d\nu(w).
+\]
+Then $|I_j| \le \int_{\T} |P(w)|^2\,d|\nu|(w)$, and
+\begin{equation}\label{eq:two-id}
+  I_N = (1 - r^2) P(z)^2 z^{-N} L_\nu(z), \qquad I_N - z I_{N+1} = \nu_N P(0)^2,
+\end{equation}
+where $L_\nu(z) = \sum_{j=N}^\infty \nu_j z^j$.
+\end{lemma}
+
+\begin{proof}
+On $|w| = 1$, $1 - z/w = \overline{1 - \overline{z} w}$, so the rational factor has unit modulus, yielding the bound on $|I_j|$. Expanding $(1 - z/w)^{-1} = \sum_{q=0}^\infty z^q w^{-q}$ and noting $\deg\bigl((1 - \overline{z}w)P(w)^2\bigr) \le 2N - 1$, every surviving term after dividing by $w^N$ has exponent $-j$ with $j \ge N$, and its coefficient is $z^{j-N}(1 - r^2)P(z)^2$. For the second identity, subtracting inside the integral cancels $1 - z/w$, leaving powers $w^{-N},\dots,w^{N-1}$, of which only $w^{-N}$ survives with coefficient $P(0)^2$.
+\end{proof}
+
+\section{Unitary extensions and the centered Christoffel comparison}
+
+For any conjugation-invariant probability measure $\tau$ on $\T$ and $0 < y < 1$, define its degree-$m$ Christoffel function
+\[
+  \lambda_m(y; \tau) = \min_{\deg A \le m,\, A(y) = 1} \int_{\T} |A(w)|^2\,d\tau(w).
+\]
+By conjugation invariance and convexity, a minimizer $A$ with real coefficients exists, and $0 \le \lambda_m(y;\tau) \le 1$.
+
+\begin{proposition}[Centered comparison]\label{prop:centered}
+For every conjugation-invariant probability measure $\tau$ on $\T$,
+\begin{equation}\label{eq:centered}
+  \int_0^1 W(r)\,\lambda_m(r^2; \tau)\,dr \le E_0, \qquad W(r) = \frac{2 r^{n-1}}{\pi(1 + r^2)}.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+If the $L^2(\tau)$ form on $\Poly_m$ is singular, then $\operatorname{supp}(\tau)$ has at most $m$ points, so a polynomial vanishing on $\operatorname{supp}(\tau)$ and equal to $1$ at $y \in (0,1)$ gives $\lambda_m(y;\tau) = 0$.
+
+Otherwise, $\Poly_m$ with the $L^2(\tau)$ inner product is an $(m+1)$-dimensional Hilbert space. Let $\Phi \in \Poly_m$ be the monic degree-$m$ polynomial orthogonal to $\Poly_{m-1}$; it has real coefficients. Put $\Phi^*(w) = w^m \Phi(w^{-1})$. On $\T$, $|\Phi^*(w)| = |\Phi(\overline{w})|$, so $\|\Phi^*\| = \|\Phi\| > 0$ and $\Phi^* \perp w\Poly_{m-1}$. The shift $f \mapsto w f$ is an isometry from $\Poly_{m-1}$ onto $w\Poly_{m-1}$; extending it by $U_\pm(\Phi) = \pm \Phi^*$ defines two unitary operators on $\Poly_m$ with real matrices in the monomial basis.
+
+Let $\tau_+, \tau_-$ be their spectral probability measures at the cyclic vector $1$, so $\int w^j\,d\tau_\pm = \langle U_\pm^j 1, 1 \rangle$. Both $\tau_\pm$ are conjugation-invariant, match $\tau$ through order $m$, and satisfy $w\Phi(w) = \pm \Phi^*(w)$ on $\operatorname{supp}(\tau_\pm)$.
+
+Fix $y \in (0,1)$ and let $A \in \Poly_m$ be the real minimizer for $\lambda_m(y;\tau)$. Then $\langle A, f \rangle_\tau = \lambda_m(y;\tau)\overline{f(y)}$ for all $f \in \Poly_m$, so $(1 - y w)A(w) \in \Poly_{m+1}$ is orthogonal to $w,\dots,w^m$. Since these $m$ constraints have rank $m$ and $\Phi^*, w\Phi$ have distinct degrees and satisfy them, $(1 - y w)A(w)$ is a real linear combination of $\Phi^*$ and $w\Phi$ in $\Poly_{m+1}$. On $\operatorname{supp}(\tau_\pm)$, $(1 - y w)A(w)$ is thus a real multiple of $\Phi^*(w)$, and using $\overline{\Phi^*(w)} = w^{-m}\Phi(w)$ gives
+\[
+  w^{-m-1}\frac{1 - y w}{1 - y/w} A(w)^2 = \pm |A(w)|^2 \quad \text{on } \operatorname{supp}(\tau_\pm).
+\]
+Set $\sigma = (\tau_+ - \tau_-)/2$. Applying the first identity of Lemma~\ref{lem:moments} to $\sigma$ with cutoff $m + 1$ and $z = y$ yields
+\[
+  \sum_{j=m+1}^\infty \sigma_j y^j = \frac{y^{m+1}}{1 - y^2}\,\lambda_m(y;\tau).
+\]
+Push $\sigma$ forward to $[-1,1]$ by splitting $w = e^{i\theta}$ equally onto $x = \pm|\sin(\theta/2)|$. The image has total variation at most $1$ and annihilates $\Poly_{2m+1}$ (odd powers by symmetry; even powers since $x^2 = (1 - \cos\theta)/2$). Hence $|\int_{\T} |\sin(\theta/2)|\,d\sigma| \le E_0$. Expanding $|\sin(\theta/2)|$ in cosines (coefficients $-4/(\pi(4j^2 - 1))$ for $j \ge 1$) and integrating the series identity at $y = r^2$ against $-\frac{2}{\pi}\frac{1-r^2}{r^2}\,dr$ yields \eqref{eq:centered}.
+\end{proof}
+
+\subsection{Transfer to one radius-independent probability}
+
+Fix $0 < t \le 1$. Weight $d|\mu|(w)$ by $1 + \frac{2t}{1+t^2}\sin\theta$ ($w = e^{i\theta}$), which is a nonnegative probability measure by conjugation symmetry of $|\mu|$. Push it forward under $w \mapsto e^{-2i\phi} w^2$ and average with its conjugate image to obtain a conjugation-invariant probability $\tau$ on $\T$ independent of $r$. Taking $P(w) = (1 - i t w)A_r(e^{-2i\phi} w^2)$ in Lemma~\ref{lem:moments} (with $A_r$ the real minimizer for $\lambda(r) := \lambda_m(r^2;\tau)$) gives $P(z) = 1 - i t z$, $|P(z)|^2 = 1 + 2 b r t + r^2 t^2$, and $\int |P|^2\,d|\mu| = (1 + t^2)\lambda(r)$. Substituting into Lemma~\ref{lem:radial} yields
+\begin{equation}\label{eq:transfer}
+  H \le \int_0^1 W(r)\,\lambda(r)\,S(b,r,t)\,dr, \qquad S(b,r,t) := \frac{(1 + t^2)(1 + r^2)\sqrt{b^2 + (1 - b^2)h^2}}{1 + 2 b r t + r^2 t^2}.
+\end{equation}
+
+\section{Exclusion of the three competitor regimes}
+
+\subsection{Near the center, opposite parity ($k - m$ odd, $0 < s \le \pi/(2N)$)}
+
+Take $t = 1$. Substituting the second identity of Lemma~\ref{lem:moments} into the first gives
+\[
+  L(z) = \frac{z^N}{(1 - r^2)(1 - i z)^2}\bigl(z I_{N+1} + \mu_N A_r(0)^2\bigr).
+\]
+Since $k - m$ is odd, $\sgn(\mu_N) = (-1)^{m+1}$ and $e^{iN\phi} = (-1)^{m+1} e^{-iNs}$, so the signs cancel. Moreover $\argop M \in (0, s)$ and $\argop((1 - i z)^{-2}) = -2\argop(1 + r e^{-is}) \in (0, s)$, so the total argument of the $\mu_N$-term lies in $[-N s, (2 - N)s] \subset [-\pi/2, 0]$. Its real part is nonnegative, so discarding it in \eqref{eq:H-radial} only increases the bound and gains an extra factor of $|z| = r$:
+\[
+  H \le \int_0^1 W(r)\,\lambda(r)\,r S(b,r,1)\,dr.
+\]
+For fixed $r \in (0,1)$, the numerator of $S(\cdot, r, t)$ is convex in $b$ ($\sqrt{h^2 + (1 - h^2)b^2}$) and the denominator is positive and affine, so $b \mapsto S(b,r,t)$ attains its maximum on any interval at an endpoint. On $[0,1]$,
+\[
+  r S(b,r,1) \le \max\Bigl(\frac{2r(1 - r)}{1 + r},\, \frac{2r(1 + r^2)}{(1 + r)^2}\Bigr) < 1,
+\]
+since $(1 + r)^2 - 2r(1 + r^2) = (1 - r)(1 + r + 2r^2) > 0$. By Proposition~\ref{prop:centered}, $H < E_0$.
+
+\subsection{Far from the center ($b \le b_* := 1 - d/n^2$)}
+
+Choose $(d, L_*, t)$ as in Table~\ref{tab:params}, and set $s_* = \arccos b_*$. Whenever $d < L_*^2/2 - L_*^4/(24 n^2)$ and $2 L_*(n + 1) < \pi n$, Taylor's bound gives $s_* < L_*/n < \pi/(2N)$.
+
+\begin{table}[ht]
+\centering
+\caption{Parameters for the far/near split.}
+\label{tab:params}
+\begin{tabular}{cccc}
+\toprule
+Degree $n$ & $d$ & $L_*$ & $t$ \\
+\midrule
+$3$ & $0.60$ & $1.11$ & $(2n-1)/(2n+1)$ \\
+$5$ & $0.66$ & $1.16$ & $(2n-1)/(2n+1)$ \\
+$7 \le n \le 23$ & $0.72$ & $1.21$ & $(2n-1)/(2n+1)$ \\
+$n \ge 25$ & $0.72$ & $1.21$ & $(n-1)/n$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Since $0 < t \le b_* < 1$, writing $C = (1 + r^2 t^2)/(2rt) \ge 1$, we have $b_* C \ge t C = \frac{(1-r)^2}{2r} + \frac{1}{2} + \frac{r(1 - r(1-t^2))}{2r} > \frac{(1-r)^2}{2r} + \frac{1}{2}$ and $C \ge t C > \frac{(1-r)^2}{2r}$, whence $b_* C^2 \ge (2C + b_*)\frac{(1-r)^2}{4r}$. Equivalently $S(0,r,t) \le S(b_*,r,t)$, so by quasiconvexity $S(b,r,t) \le S(b_*,r,t)$ for all $b \in [0, b_*]$.
+
+Put $D = ((r - t)/(1 + rt))^2$ and $\ell_* = (1 - b_*^2)/(2 b_*^2)$. Using $\sqrt{1 + 2\ell_* h^2} \le 1 + \ell_* h^2$ and $(1 + rt)^2/(1 + 2 b_* rt + r^2 t^2) \le 2/(1 + b_*)$ gives
+\[
+  S(b_*, r, t) \le \frac{2 b_*}{1 + b_*}(1 + D)(1 + \ell_* h^2).
+\]
+Applying Proposition~\ref{prop:centered} to the leading $1$ and $\lambda \le 1$ to the remainder in \eqref{eq:transfer}, it suffices to verify
+\begin{equation}\label{eq:J-test}
+  J := \pi n \frac{2 b_*}{1 - b_*} \int_0^1 W(r)\bigl(D + \ell_* h^2(1 + D)\bigr)\,dr < \pi n E_0.
+\end{equation}
+
+\subsection{Near the center, equal parity ($0 < s < s_*$, $k - m$ even and nonzero)}
+
+\begin{lemma}\label{lem:three-contacts}
+If $0 < s < s_*$ and $k - m$ is even and nonzero, then $-a \le u_2 < u_1 < a$.
+\end{lemma}
+
+\begin{proof}
+Set $q(x) = \frac{1}{2}(p_a(x) - p_a(-x)) + a \in \operatorname{span}\{1, x, x^3, \dots, x^{2m+1}\}$. On $[a,1]$, $q(x) = \frac{E(a)}{2}(g_a(x) - g_a(-x))$. Any nonzero element of this $(m+2)$-dimensional space has at most $m + 1$ positive roots by Rolle's theorem (its derivative is a polynomial of degree $\le m$ in $x^2$). Hence the ordered evaluation determinants of size $m + 2$ on $(0,\infty)$ are nonzero with constant sign, so $q$ (which has $q(0) = a > 0$) cannot have weak alternating signs on $m + 3$ distinct positive points.
+
+If $k \le m - 2$, then $\ell \ge m + 2$, and $q$ has weak alternating signs at $v_1 < \dots < v_{\ell+1}$ ($\ge m + 3$ points), impossible. If $k \ge m + 2$ and $u_2 < -a$, then $q$ has weak alternating signs at $a < -u_2 < -u_3 < \dots < -u_{k+1}$ ($k + 1 \ge m + 3$ points), also impossible.
+\end{proof}
+
+On $I = [\phi, \pi - \phi]$ (width $2s < 2L_*/n$), let $f(\theta) = |\cos\theta - a| = a - \cos\theta$, let $F$ be the degree-$n$ Fourier partial sum of $f$, and set $\tilde{q}(\theta) = p_a(\cos\theta) + \cos\theta - a = E g_a(\cos\theta)$. By Lemma~\ref{lem:three-contacts}, there exist $\phi < \theta_1 < \theta_2 \le \pi - \phi$ with $\tilde{q}(\phi) = E$, $\tilde{q}(\theta_1) = -E$, $\tilde{q}(\theta_2) = E$, and $\tilde{q}'(\theta_1) = \tilde{q}'(\theta_2) = 0$.
+
+Taylor's theorem at $\theta_1$ yields $\theta_1 - \phi \ge \sqrt{4E / \|\tilde{q}''\|_I}$. Subtracting the Hermite cubic on $[\theta_1,\theta_2]$ matching the endpoint values $\mp E$ and zero endpoint derivatives and applying Rolle's theorem three times yields $\|\tilde{q}'''\|_I \ge 24E / (\theta_2 - \theta_1)^3$. By Bernstein's inequality applied to the degree-$n$ trigonometric polynomial $p_a(\cos\theta) - F(\theta)$, if $\|f - F\|_\infty \le \delta$ and $\|(F + \cos\theta)^{(j)}\|_I \le d_j$ ($j = 2, 3$), then $\|\tilde{q}^{(j)}\|_I \le n^j(E + \delta) + d_j$. With $e = n E_0$, $D_0 = n\delta$, $D_2 = d_2/n$, $D_3 = d_3/n^2$, and $E \ge E_0$, we obtain
+\begin{equation}\label{eq:width}
+  2 n s \ge \sqrt{\frac{4e}{e + D_0 + D_2}} + \left(\frac{24e}{e + D_0 + D_3}\right)^{1/3} =: B_n.
+\end{equation}
+Thus $B_n > 2 L_*$ contradicts $2ns < 2L_*$.
+
+Using $u = L_*/n$ ($s \le u$, $a \le u$), partial summation on the faster-oscillating frequency of $\cos(j\phi)\cos(j\theta)$ and exact telescoping tails $\sum_{j>n} (j^2-1)^{-1} = \frac{2n+1}{2n(n+1)}$, $\sum_{j>n} (j(j^2-1))^{-1} = \frac{1}{2n(n+1)}$ give
+\[
+  \delta = \frac{2}{\pi}\left(\frac{2n+1}{2n(n+1)} + \frac{\sqrt{2/(1-u)}}{n(n+2)} + \frac{u}{n(n+1)}\right).
+\]
+Moreover, with Dirichlet kernel $K_n(t) = \sin((n+1/2)t)/\sin(t/2)$ and $G$ the degree-$n$ Fourier sum of $\sgn(\cos\theta - a)$, checking modes $0 \le j \le n$ gives
+\[
+  F'' + F = \frac{b}{\pi}\bigl(K_n(\theta - \phi) + K_n(\theta + \phi)\bigr) - a G.
+\]
+On $I$, $\theta + \phi \in [\pi - 2s, \pi]$, giving $|K_n(\theta + \phi)| \le X := (1 - u^2/2)^{-1}$ and $|K_n'(\theta + \phi)| \le X_1 := (n + 1/2)X + u X^2/2$, while $|K_n| \le 2n + 1$ and $|K_n'| \le n(n + 1)$ globally. With $D_K = 2n + 1 + X$ and $H_n = \sum_{j=1}^n 1/j$, we obtain $\|G\|_\infty \le 1 + 4H_n/\pi$, $\|G'\|_I \le D_K/\pi$, $\|F'\|_\infty \le 1 + 4H_n/\pi$, and valid bounds
+\[
+  d_2 = \frac{D_K + u(4H_n + 2\pi)}{\pi} + \delta, \qquad d_3 = \frac{n(n+1) + X_1 + u D_K + 2\pi + 4H_n}{\pi}.
+\]
+
+\section{Verification of the overlap constants}
+
+\subsection{Lower bound on $\pi n E_0$}
+
+Apply Proposition~\ref{prop:centered} to the Poisson probability measure $\tau_c$ on $\T$ with moments $c^{|j|}$ for $c = n/(n + 2)$. The polynomials $1$ and $w^j(w - c)/\sqrt{1 - c^2}$ ($0 \le j \le m - 1$) are orthonormal in $L^2(\tau_c)$, so by Cauchy--Schwarz $\lambda_m(r^2; \tau_c) = (1 + A(r))^{-1}$ with $A(r) = \frac{(r^2 - c)^2}{1 - c^2}\sum_{j=0}^{m-1} r^{4j}$. Writing $\E_n[g] = \int_0^1 n r^{n-1} g(r)\,dr$, $\pi n W(r) \ge n r^{n-1}$ and Jensen's inequality yield $\pi n E_0 \ge (1 + \E_n[A])^{-1}$.
+
+For $y > 0$,
+\[
+  F_n(y) := \int_0^1 r^{y-1}\frac{(r^2 - c)^2}{1 - c^2}\,dr = \frac{(y - n)^2 + n^2 + 2y}{(n + 1)y(y + 2)(y + 4)} \le \frac{(y - n)^2 + n^2}{(n + 1)y^3}.
+\]
+Since $F_n$ is decreasing,
+\[
+  \E_n[A] = n \sum_{j=0}^{m-1} F_n(n + 4j) \le \frac{n}{(n + 1)(n + 4)} + \frac{1}{4}\int_1^3 \frac{v^2 - 2v + 2}{v^3}\,dv = \frac{n}{(n + 1)(n + 4)} + \frac{\ln 3 - 4/9}{4}.
+\]
+For $n \ge 25$, this gives $\pi n E_0 > 0.82$ and $e = n E_0 > 0.26$.
+
+\subsection{All odd degrees $n \ge 25$}
+
+With $t = (n - 1)/n$, $d = 0.72$, $W(r) \le r^{n-2}/\pi$, $D \le \min\bigl(1, \frac{(r-t)^2}{4rt}\bigr)$, and $h^2 \le \frac{(1-r)^2}{4r}$, exact integration gives
+\[
+  J \le \frac{n^2}{2d(n - 1)(n - 2)}\left(1 + 2\frac{1 - b_*^2}{b_*^2}\right) < 0.80 < 0.82 < \pi n E_0 \qquad (n \ge 25).
+\]
+For the width bound, using $u = 1.21/n$ and $H_n \le 1 + \ln n$ ($1 + \ln 25 < 4.25$), all normalized terms are constant or decreasing for $n \ge 25$, giving $D_0 < 0.67$, $D_2 < 0.70$, $D_3 < 0.37$, hence $B_n > 0.798 + 1.686 = 2.484 > 2.42 = 2L_*$.
+
+\subsection{The eleven small odd degrees $n \in \{3,5,\dots,23\}$}
+
+For $3 \le n \le 23$, using $2/(1 + r^2) \ge w(r) := (3 - r^2)/2$ and weighted Jensen gives $\pi n E_0 \ge L_n := \E_n[w]^2 / \E_n[w(1 + A)]$. For $J$, the degree-$4$ polynomial $U(x) = \frac{1}{16}(16 - 15x + 11x^2 - 5x^3 + x^4)$ satisfies $(1 + x)U(x) = 1 + x((1 - x)/2)^4 \ge 1$ on $[0,1]$, yielding an exact rational polynomial majorant $J \le J_n^+$. Using $3.14159 < \pi < 3.14160$, exact harmonic sums $H_n$, and rational root bounds checked by powers, exact rational arithmetic (verified in both Python and Lean~4's kernel) establishes $J_n^+ < L_n$ and $B_n > 2L_*$ for every odd $3 \le n \le 23$ (Table~\ref{tab:small}). This excludes all three competitor regimes and completes the proof of Theorem~\ref{thm:B}.
+
+\begin{table}[ht]
+\centering
+\caption{Verified rational bounds (in units of $10^{-3}$; upper $J_n^+$ rounded up, lower bounds rounded down).}
+\label{tab:small}
+\begin{tabular}{rrrrr}
+\toprule
+$n$ & Upper $J_n^+$ & Lower $L_n$ & Lower $B_n$ & $2L_*$ \\
+\midrule
+$3$  & $999$ & $1080$ & $2239$ & $2220$ \\
+$5$  & $971$ & $1006$ & $2415$ & $2320$ \\
+$7$  & $885$ & $970$  & $2482$ & $2420$ \\
+$9$  & $865$ & $948$  & $2518$ & $2420$ \\
+$11$ & $846$ & $934$  & $2538$ & $2420$ \\
+$13$ & $829$ & $923$  & $2550$ & $2420$ \\
+$15$ & $815$ & $916$  & $2558$ & $2420$ \\
+$17$ & $803$ & $909$  & $2564$ & $2420$ \\
+$19$ & $794$ & $904$  & $2568$ & $2420$ \\
+$21$ & $786$ & $900$  & $2571$ & $2420$ \\
+$23$ & $778$ & $897$  & $2574$ & $2420$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{thebibliography}{9}
+\bibitem{DLO2022}
+P.~D. Dragnev, A.~R. Legg, and R.~Orive,
+\emph{On the best uniform polynomial approximation to the checkmark function},
+J.\ Approx.\ Theory \textbf{275} (2022), 105698.
+\href{https://arxiv.org/abs/2102.09502}{arXiv:2102.09502}.
+
+\bibitem{Simon2006}
+B.~Simon,
+\emph{Rank one perturbations and the zeros of paraorthogonal polynomials on the unit circle},
+J.\ Math.\ Anal.\ Appl.\ \textbf{329} (2007), 376--382.
+\href{https://arxiv.org/abs/math/0606037}{arXiv:math/0606037}.
+\end{thebibliography}
+
+\end{document}
