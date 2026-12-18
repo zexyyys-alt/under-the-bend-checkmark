@@ -1,0 +1,21 @@
+{
+  "title": "Concavity and the Odd-Degree Global Maximum of Best Uniform Polynomial Approximation to the Checkmark Function",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "description": "Resolves both conjectures of Dragnev, Legg, and Orive (Journal of Approximation Theory 275 (2022), 105698) on best uniform polynomial approximation to the checkmark function |x - a| on [-1, 1]: (Theorem A) a quantitative differential inequality establishing strict concavity on every regular branch, and (Theorem B) uniqueness of the global maximum at a = 0 for every odd degree n. Developed in collaboration with an AI research assistant (Astra/Codex), with core analytic and algebraic lemmas and all eleven small-degree rational certificates (n = 3, 5, ..., 23) independently machine-checked in Lean 4 / Mathlib with zero sorry and no custom axioms.",
+  "creators": [
+    {
+      "name": "Holm, Armandas"
+    }
+  ],
+  "keywords": [
+    "approximation theory",
+    "checkmark function",
+    "best uniform polynomial approximation",
+    "Chebyshev alternation",
+    "Christoffel functions",
+    "paraorthogonal polynomials",
+    "Lean 4"
+  ],
+  "license": "CC-BY-4.0"
+}
