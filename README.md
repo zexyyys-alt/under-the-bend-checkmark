@@ -1,6 +1,10 @@
 # Under the Bend: Concavity and the Odd-Degree Global Maximum of the Checkmark Error
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25368175.svg)](https://doi.org/10.5281/zenodo.25368175)
+
 This release package contains the pure-mathematics manuscript resolving both conjectures of Dragnev, Legg, and Orive (*Journal of Approximation Theory* **275** (2022), 105698; arXiv:2102.09502), together with exact rational arithmetic checks and Lean 4 / Mathlib machine-checked formalization of the core lemmas and finite certificates.
+
+- **Permanent DOI:** https://doi.org/10.5281/zenodo.25368175
 
 ## Contents
 - `under_the_bend.tex` — Clean pure-math `amsart` LaTeX manuscript (authored by Armandas Holm, with AI-assistance and Lean 4 formalization disclosure).
@@ -25,8 +29,8 @@ This release package contains the pure-mathematics manuscript resolving both con
 >
 > The core analytic/algebraic lemmas and all eleven small-degree rational certificates ($n = 3, 5, \dots, 23$) have been machine-checked in Lean 4 / Mathlib with no `sorry` or custom axioms.
 >
-> Preprint and code (timestamped DOI): [ZENODO DOI LINK]
-> Repository: [GITHUB LINK]
+> Preprint and code (timestamped DOI): https://doi.org/10.5281/zenodo.25368175
+> Repository: https://github.com/zexyyys-alt/under-the-bend-checkmark
 >
 > Could you let me know whether these conjectures are still open, and if the argument looks sound, whether one of you would be willing to endorse a submission to arXiv `math.CA`?
 >
